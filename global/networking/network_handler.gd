@@ -2,28 +2,45 @@ extends Node
 
 const IP_ADDRESS := "localhost"
 const PORT := 46985
-
+var room_id: String
 var pscene := preload("res://scenes/pcharacter/character.tscn")
-var peer: ENetMultiplayerPeer
+var peer: NodeTunnelPeer
+
+# join relay server
+func _ready():
+	peer = NodeTunnelPeer.new()
+
+	peer.connect_to_relay("us-east.nodetunnel.io:8080", "33fcacdj7j0thrs") # https://www.nodetunnel.io/
+	multiplayer.multiplayer_peer = peer
+	
+	gfunc.cprint(self,"Authenticating")
+	await peer.authenticated
+	gfunc.cprint(self,"Authenticated!")
+
 
 #create server
 func start_server() -> void:
-	peer = ENetMultiplayerPeer.new()
-	peer.create_server(PORT)
-	multiplayer.multiplayer_peer = peer
+	#peer = ENetMultiplayerPeer.new()
+	#peer.create_server(PORT)
+	#multiplayer.multiplayer_peer = peer
 	
 	#Unnecessary, but will keep in case it is needed
 	gfunc.cprint(self,"server started")
 	
+	peer.host_room(true, "My Room")
+	
+	gfunc.cprint(self,"Hosting room...")
+	await peer.room_connected
+	room_id = peer.get_room_id()
+	gfunc.cprint(self,str("Connected to room: ", room_id))
 	
 	#adds players when they connect
 	multiplayer.peer_connected.connect(add_player)
-
+	
 	#adds host to lobby
 	add_player(multiplayer.get_unique_id())
-	
+
 	#port forwarding with UPNP #HACK 
-	
 	#var upnp = UPNP.new()
 	#var discover_result = upnp.discover()
 	#
@@ -39,7 +56,6 @@ func start_server() -> void:
 				#upnp.add_port_mapping(PORT,PORT,"", "TCP")
 			#if not map_result_udp == UPNP.UPNP_RESULT_SUCCESS or map_result_tcp == UPNP.UPNP_RESULT_SUCCESS:
 				#printerr("Upnp port forwarding failed")
-				
 
 
 
@@ -81,7 +97,16 @@ func spawn_player(peer_id: int) -> Node3D:
 	
 	
 #CLIENT CODE (server should worry about everything and send back a replicated deathcamera node.)
-func start_client(ipaddress: String, port: int) -> void:
-	peer = ENetMultiplayerPeer.new()
-	peer.create_client(ipaddress,port)
-	multiplayer.multiplayer_peer = peer
+func start_client(roomid: String) -> void:
+	print(roomid)
+	peer.join_room(roomid)
+	gfunc.cprint(self,"Joining room...")
+	await peer.room_connected
+	var connectedroomid = peer.get_room_id()
+	gfunc.cprint(self,str("Connected to room: ", connectedroomid))
+# Get this from a LineEdit or something
+#func join_room() -> void:
+	
+	#peer = ENetMultiplayerPeer.new()
+	#peer.create_client(ipaddress,port)
+	#multiplayer.multiplayer_peer = peer

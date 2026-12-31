@@ -13,20 +13,24 @@ func _on_server_pressed():
 	networkhandler.start_server()
 	hide()
 
-@onready var entryfield: String = $VBoxContainer/IPEntryField.text
-var ipaddress: String:
-	get():
-		if entryfield == "":
-			return "localhost"
-		else:
-			return entryfield
-var port: int:
-	get():
-		if $VBoxContainer/PortEntryField.text == "":
-			return 46985
-		else:
-			return int($VBoxContainer/PortEntryField.text)
+
+
+
+
+#var ipaddress: String:
+	#get():
+		#if entryfield == "":
+			#return "localhost"
+		#else:
+			#return entryfield
+#var port: int:
+	#get():
+		#if $VBoxContainer/PortEntryField.text == "":
+			#return 46985
+		#else:
+			#return int($VBoxContainer/PortEntryField.text)
 
 func _on_client_pressed():
-	networkhandler.start_client(ipaddress,port)
+	var roomid: String = $VBoxContainer/IDEntryField.text #HACK idk why its not continuously updating
+	networkhandler.start_client(roomid)
 	hide()

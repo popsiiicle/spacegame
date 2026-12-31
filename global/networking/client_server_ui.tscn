@@ -61,13 +61,9 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Join"
 
-[node name="IPEntryField" type="LineEdit" parent="Control/VBoxContainer"]
+[node name="IDEntryField" type="LineEdit" parent="Control/VBoxContainer"]
 layout_mode = 2
-placeholder_text = "IP Address"
-
-[node name="PortEntryField" type="LineEdit" parent="Control/VBoxContainer"]
-layout_mode = 2
-placeholder_text = "Port Number"
+placeholder_text = "Room Code"
 
 [connection signal="pressed" from="Control/VBoxContainer/Server" to="Control" method="_on_server_pressed"]
 [connection signal="pressed" from="Control/VBoxContainer/Client" to="Control" method="_on_client_pressed"]
