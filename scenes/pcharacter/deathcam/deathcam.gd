@@ -12,7 +12,7 @@ static func create(deadplayer: int) -> void:
 	#Adds deathcam to scene
 	var DEATHCAM = deathcamscene.instantiate()
 	DEATHCAM.playerid = int(deadplayer)
-	gfunc.cprint(playermanager,"Deathcamera for player " + str(deadplayer) + " has been created.") 
+	gfunc.cprint(playermanager,"Deathcamera created for player " + str(deadplayer)) 
 	gvars.level.add_child(DEATHCAM,true)
 
 	#set playerid variable, used to spawn player.  
@@ -33,7 +33,6 @@ static func create(deadplayer: int) -> void:
 
 func _enter_tree() -> void:
 	set_multiplayer_authority(playerid)
-	gfunc.cprint(self,"player id for this deathcam is " + str(playerid))
 
 
 func _ready():
