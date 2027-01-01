@@ -2,7 +2,7 @@ extends Node
 
 const IP_ADDRESS := "localhost"
 const PORT := 46985
-var room_id: String
+var roomid: String
 var pscene := preload("res://scenes/pcharacter/character.tscn")
 var peer: NodeTunnelPeer
 
@@ -16,6 +16,11 @@ func _ready():
 	gfunc.cprint(self,"Authenticating")
 	await peer.authenticated
 	gfunc.cprint(self,"Authenticated!")
+
+	peer.error.connect(
+		func(error_msg):
+			push_error("NodeTunnel Error: ", error_msg)
+	)
 
 
 #create server
@@ -31,8 +36,8 @@ func start_server() -> void:
 	
 	gfunc.cprint(self,"Hosting room...")
 	await peer.room_connected
-	room_id = peer.get_room_id()
-	gfunc.cprint(self,str("Connected to room: ", room_id))
+	roomid = peer.get_room_id()
+	gfunc.cprint(self,str("Connected to room: ", roomid))
 	
 	#adds players when they connect
 	multiplayer.peer_connected.connect(add_player)
@@ -97,13 +102,17 @@ func spawn_player(peer_id: int) -> Node3D:
 	
 	
 #CLIENT CODE (server should worry about everything and send back a replicated deathcamera node.)
-func start_client(roomid: String) -> void:
-	print(roomid)
-	peer.join_room(roomid)
+func start_client(inputroomid: String) -> void:
+	print(inputroomid)
+	peer.join_room(inputroomid)
 	gfunc.cprint(self,"Joining room...")
 	await peer.room_connected
-	var connectedroomid = peer.get_room_id()
-	gfunc.cprint(self,str("Connected to room: ", connectedroomid))
+	roomid = peer.get_room_id()
+	gfunc.cprint(self,str("Connected to room: ", roomid))
+
+
+	
+
 # Get this from a LineEdit or something
 #func join_room() -> void:
 	

@@ -35,8 +35,6 @@ func enter():
 	#reset dash cd
 	gvars.player.DashCD.stop()
 	
-	gfunc.cprint(self,gvars.player.currentcollision.get_collider())
-	
 func physics_update(_delta):
 	if !is_multiplayer_authority(): return
 
